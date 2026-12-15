@@ -1,0 +1,13 @@
+﻿ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS logradouro text;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS numero text;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS complemento text;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS bairro text;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS logo_zoom integer NOT NULL DEFAULT 100;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS logo_x integer NOT NULL DEFAULT 0;
+ALTER TABLE public.oficinas ADD COLUMN IF NOT EXISTS logo_y integer NOT NULL DEFAULT 0;
+ALTER TABLE public.oficinas DROP CONSTRAINT IF EXISTS oficinas_logo_zoom_check;
+ALTER TABLE public.oficinas ADD CONSTRAINT oficinas_logo_zoom_check CHECK (logo_zoom BETWEEN 50 AND 200);
+ALTER TABLE public.oficinas DROP CONSTRAINT IF EXISTS oficinas_logo_x_check;
+ALTER TABLE public.oficinas ADD CONSTRAINT oficinas_logo_x_check CHECK (logo_x BETWEEN -100 AND 100);
+ALTER TABLE public.oficinas DROP CONSTRAINT IF EXISTS oficinas_logo_y_check;
+ALTER TABLE public.oficinas ADD CONSTRAINT oficinas_logo_y_check CHECK (logo_y BETWEEN -100 AND 100);

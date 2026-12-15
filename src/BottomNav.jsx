@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 
 const svg=d=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 const IC={
@@ -8,7 +8,7 @@ const IC={
   ajustes:svg(<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.2V4a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></>)
 }
 
-export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettings}){
+export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettings,perfil='admin'}){
   const [ia,setIa]=useState(false)
   useEffect(()=>{
     if(!ia)return
@@ -24,7 +24,7 @@ export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettin
       <section className="ia-sheet" role="dialog" aria-modal="true" aria-label="Assistente IA">
         <div className="ia-head"><strong className="ia-titulo"><img src="/ia-robo.png" alt="" className="ia-robo-mini"/> Assistente IA</strong><button type="button" className="btn-danger btn-auto" onClick={()=>setIa(false)}>Fechar</button></div>
         <div className="ia-acoes">
-          <button type="button" className="ia-acao" onClick={ir(onOrcamento)}><strong>Montar orçamento</strong><span>Digite a placa e adicione serviços e peças</span></button>
+          {perfil!=='mecanico'&&<button type="button" className="ia-acao" onClick={ir(onOrcamento)}><strong>Montar orçamento</strong><span>Digite a placa e adicione serviços e peças</span></button>}
           <button type="button" className="ia-acao" onClick={ir(onVehicles)}><strong>Consultar veículo</strong><span>Ficha técnica, FIPE e bateria</span></button>
           <button type="button" className="ia-acao" onClick={ir(onHome)}><strong>Situação da oficina</strong><span>Orçamentos e OS do dia</span></button>
         </div>
@@ -34,8 +34,9 @@ export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettin
     <nav className="bnav" aria-label="Navegação principal">
       {item('inicio','Início',onHome)}
       {item('veiculos','Veículos',onVehicles)}
-      {item('orcamento','Orçamento',onOrcamento,true)}
-      {item('ajustes','Configurações',onSettings)}
+      {item('orcamento',perfil==='mecanico'?'OS':'Orçamento',onOrcamento,true)}
+      {perfil==='admin'&&item('ajustes','Configurações',onSettings)}
     </nav>
   </>
 }
+

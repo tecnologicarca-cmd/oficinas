@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -13,7 +13,7 @@ const erros={sem_permissao:'Somente o Gerente com acesso total pode gerenciar us
 const msgErro=(e,det)=>{const m=String(e?.message||e||'');const k=Object.keys(erros).find(x=>m.includes(x));return (k?erros[k]:(m||'Erro inesperado.'))+(det?' Detalhe: '+det:'')}
 const vazio={nome:'',email:'',senha:'',perfil:'mecanico'}
 
-export default function Usuarios({officeId,office,brandMark,titulo,subtitulo,onBack,onHome,onVehicles,onOrcamentos,onSettings}){
+export default function Usuarios({perfil,officeId,office,brandMark,titulo,subtitulo,onBack,onHome,onVehicles,onOrcamentos,onSettings}){
   const [lista,setLista]=useState([])
   const [meuId,setMeuId]=useState(null)
   const [form,setForm]=useState(vazio)
@@ -86,6 +86,7 @@ export default function Usuarios({officeId,office,brandMark,titulo,subtitulo,onB
         </div>)}</div>
       </section>
     </>}
-    <BottomNav active="ajustes" onHome={onHome} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
+    <BottomNav perfil={perfil} active="ajustes" onHome={onHome} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
   </main>
 }
+

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { supabase } from './supabase'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -10,7 +10,7 @@ import { analisarFipe, mesLabel, pct } from './avaliacao'
 
 const msg={limite_diario:'Limite diário de consultas atingido.',ja_consultada:'Esta placa já foi consultada antes sem dados guardados; não haverá nova cobrança.',sem_dados:'A consulta não retornou dados para esta placa.',negado:'Seu perfil não pode fazer consultas externas.',categoria_indefinida:'O tipo deste veículo não está habilitado na oficina.'}
 
-export default function AvaliacaoCompra({officeId,office,brandMark,titulo,subtitulo,onBack,onVehicles,onOrcamentos,onSettings}){
+export default function AvaliacaoCompra({perfil,officeId,office,brandMark,titulo,subtitulo,onBack,onVehicles,onOrcamentos,onSettings}){
   const [v,setV]=useState(null)
   const [busy,setBusy]=useState(false)
   const [aviso,setAviso]=useState('Digite no topo a placa da moto que você pretende comprar.')
@@ -70,6 +70,7 @@ export default function AvaliacaoCompra({officeId,office,brandMark,titulo,subtit
       {a.hist.length>1&&<section className="card"><h2>Histórico FIPE</h2><p className="hint">A consulta traz um valor por ano (referência de dezembro).</p><GraficoFipe hist={a.hist}/></section>}
     </>}
     {v?.dados_api&&<section className="card"><h2>Todos os dados da consulta</h2><FichaTecnica dados={v.dados_api} semBateria/></section>}
-    <BottomNav active="" onHome={onBack} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
+    <BottomNav perfil={perfil} active="" onHome={onBack} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
   </main>
 }
+

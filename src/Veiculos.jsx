@@ -1,4 +1,4 @@
-import FichaTecnica from './FichaTecnica'
+﻿import FichaTecnica from './FichaTecnica'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
 import { useEffect, useState } from 'react'
@@ -7,7 +7,7 @@ const empty={categoria_id:'',placa:'',marca:'',modelo:'',ano_fabricacao:'',ano_m
 const norm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,7)
 const valid=v=>/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(v)
 const campos=[['placa','Placa'],['marca','Marca'],['modelo','Modelo'],['ano_fabricacao','Ano de fabricação'],['ano_modelo','Ano modelo'],['cor','Cor'],['combustivel','Combustível'],['quilometragem','Quilometragem'],['chassi','Chassi'],['numero_motor','Número do motor'],['observacoes','Observações']]
-export default function Veiculos({officeId,isAdmin,office,brandMark,titulo,subtitulo,onBack,onHome,onOrcamentos,onSettings}){
+export default function Veiculos({perfil,officeId,isAdmin,office,brandMark,titulo,subtitulo,onBack,onHome,onOrcamentos,onSettings}){
   const [categories,setCategories]=useState([]),[form,setForm]=useState(empty),[rows,setRows]=useState([])
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState('Digite a placa no topo e toque em Buscar. Se não encontrar, preencha o cadastro manual.')
   async function load(){
@@ -75,6 +75,7 @@ export default function Veiculos({officeId,isAdmin,office,brandMark,titulo,subti
       <FichaTecnica dados={form.dados_api}/>
     </section>}
     <section className="card"><h2>Últimos 5 veículos</h2><div className="vehicle-list">{rows.length?rows.map(v=><button type="button" className="vehicle-item" key={v.id} onClick={()=>{setForm({...empty,...v});setNotice('Registro carregado para edição.');window.scrollTo({top:0,behavior:'smooth'})}}>{v.placa||'Sem placa'} · {v.marca} {v.modelo}</button>):<p>Nenhum veículo cadastrado.</p>}</div></section>
-    <BottomNav active="veiculos" onHome={onHome} onVehicles={()=>window.scrollTo({top:0,behavior:'smooth'})} onOrcamento={onOrcamentos} onSettings={onSettings}/>
+    <BottomNav perfil={perfil} active="veiculos" onHome={onHome} onVehicles={()=>window.scrollTo({top:0,behavior:'smooth'})} onOrcamento={onOrcamentos} onSettings={onSettings}/>
   </main>
 }
+

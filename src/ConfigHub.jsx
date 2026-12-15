@@ -1,8 +1,8 @@
-import TopBar from './TopBar'
+﻿import TopBar from './TopBar'
 import BottomNav from './BottomNav'
 import { Icone } from './HomeHub'
 
-export default function ConfigHub({isAdmin,office,brandMark,titulo,subtitulo,onBack,onLoja,onUsuarios,onVehicles,onOrcamentos,onSignOut}){
+export default function ConfigHub({perfil,isAdmin,office,brandMark,titulo,subtitulo,onBack,onLoja,onUsuarios,onVehicles,onOrcamentos,onSignOut}){
   const so='Somente Gerente com acesso total'
   const itens=[
     {k:'cfg',t:'Ajustes da minha loja',d:isAdmin?'Dados, endereço, logomarca, cores e categorias atendidas':so,fn:onLoja,off:!isAdmin},
@@ -15,6 +15,7 @@ export default function ConfigHub({isAdmin,office,brandMark,titulo,subtitulo,onB
       {itens.map(x=><button key={x.t} type="button" className="card hub-card" disabled={x.off} onClick={x.fn}><Icone k={x.k}/><strong>{x.t}</strong><span className="hub-sub">{x.d}</span></button>)}
     </section>
     <button type="button" className="btn-danger btn-auto btn-sair" onClick={onSignOut}>Sair do sistema</button>
-    <BottomNav active="ajustes" onHome={onBack} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={()=>window.scrollTo({top:0,behavior:'smooth'})}/>
+    <BottomNav perfil={perfil} active="ajustes" onHome={onBack} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={()=>window.scrollTo({top:0,behavior:'smooth'})}/>
   </main>
 }
+

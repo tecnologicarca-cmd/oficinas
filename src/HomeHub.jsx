@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -18,7 +18,7 @@ export const ic={
 }
 export const Icone=({k})=><span className={'hub-icon ic-'+k} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ic[k]}</svg></span>
 
-export default function HomeHub({officeId,office,brandMark,titulo,subtitulo,onPlate,onOrcamentos,onAbrirOrcamento,onVehicles,onSettings,onAvaliacao}){
+export default function HomeHub({officeId,office,brandMark,titulo,subtitulo,onPlate,onOrcamentos,onAbrirOrcamento,onVehicles,onSettings,onAvaliacao,perfil='admin'}){
   const [abertos,setAbertos]=useState(null)
   const [veiculos,setVeiculos]=useState(null)
   useEffect(()=>{
@@ -45,9 +45,11 @@ export default function HomeHub({officeId,office,brandMark,titulo,subtitulo,onPl
   return <main className="shell app-shell" style={{'--brand':office.cor_primaria||'#F58220'}}>
     <TopBar brandMark={brandMark} titulo={titulo} subtitulo={subtitulo} onPlate={onPlate}/>
     <section className="hub-grid" aria-label="Módulos">
-      {tiles.map(x=><button key={x.k} type="button" className="card hub-card" disabled={x.off} onClick={x.fn}><Icone k={x.k}/><strong>{x.t}</strong><span className="hub-sub">{x.d}</span></button>)}
+      {tiles.filter(x => { const acesso = {admin:['orc','vei','aval','loja','fin','cfg'],gerente:['orc','vei','aval','loja','fin'],caixa:['orc','vei','aval','loja'],mecanico:['orc','vei','aval']}; return (acesso[perfil] || []).includes(x.k) }).map(x=><button key={x.k} type="button" className="card hub-card" disabled={x.off} onClick={x.fn}><Icone k={x.k}/><strong>{x.t}</strong><span className="hub-sub">{x.d}</span></button>)}
     </section>
     <PainelDia officeId={officeId} titulo="Hoje na oficina" onAbrir={onAbrirOrcamento}/>
-    <BottomNav active="inicio" onHome={()=>window.scrollTo({top:0,behavior:'smooth'})} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
+    <BottomNav perfil={perfil} active="inicio" onHome={()=>window.scrollTo({top:0,behavior:'smooth'})} onVehicles={onVehicles} onOrcamento={onOrcamentos} onSettings={onSettings}/>
   </main>
 }
+
+

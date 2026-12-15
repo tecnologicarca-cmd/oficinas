@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+﻿import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -23,7 +23,7 @@ const acoes={
   entregue:[]
 }
 
-export default function Orcamento({officeId,isAdmin,office,brandMark,titulo,subtitulo,inicial,onBack,onHome,onVehicles,onSettings}){
+export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titulo,subtitulo,inicial,onBack,onHome,onVehicles,onSettings}){
   const [moto,setMoto]=useState(motoVazia)
   const [itens,setItens]=useState([])
   const [obs,setObs]=useState('')
@@ -257,6 +257,7 @@ export default function Orcamento({officeId,isAdmin,office,brandMark,titulo,subt
         </form>}
       </section>
     </>}
-    <BottomNav active="orcamento" onHome={()=>{if(podeDescartar())onHome()}} onVehicles={()=>{if(podeDescartar())onVehicles()}} onOrcamento={voltar} onSettings={()=>{if(podeDescartar())onSettings()}}/>
+    <BottomNav perfil={perfil} active="orcamento" onHome={()=>{if(podeDescartar())onHome()}} onVehicles={()=>{if(podeDescartar())onVehicles()}} onOrcamento={voltar} onSettings={()=>{if(podeDescartar())onSettings()}}/>
   </main>
 }
+

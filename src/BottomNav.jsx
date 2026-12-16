@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const svg=d=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 const IC={
@@ -24,7 +24,7 @@ export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettin
       <section className="ia-sheet" role="dialog" aria-modal="true" aria-label="Assistente IA">
         <div className="ia-head"><strong className="ia-titulo"><img src="/ia-robo.png" alt="" className="ia-robo-mini"/> Assistente IA</strong><button type="button" className="btn-danger btn-auto" onClick={()=>setIa(false)}>Fechar</button></div>
         <div className="ia-acoes">
-          {perfil!=='mecanico'&&<button type="button" className="ia-acao" onClick={ir(onOrcamento)}><strong>Montar orçamento</strong><span>Digite a placa e adicione serviços e peças</span></button>}
+          {<button type="button" className="ia-acao" onClick={ir(onOrcamento)}><strong>Montar orçamento</strong><span>Digite a placa e adicione serviços e peças</span></button>}
           <button type="button" className="ia-acao" onClick={ir(onVehicles)}><strong>Consultar veículo</strong><span>Ficha técnica, FIPE e bateria</span></button>
           <button type="button" className="ia-acao" onClick={ir(onHome)}><strong>Situação da oficina</strong><span>Orçamentos e OS do dia</span></button>
         </div>
@@ -34,9 +34,8 @@ export default function BottomNav({active,onHome,onVehicles,onOrcamento,onSettin
     <nav className="bnav" aria-label="Navegação principal">
       {item('inicio','Início',onHome)}
       {item('veiculos','Veículos',onVehicles)}
-      {item('orcamento',perfil==='mecanico'?'OS':'Orçamento',onOrcamento,true)}
+      {item('orcamento','Orçamento',onOrcamento,true)}
       {perfil==='admin'&&item('ajustes','Configurações',onSettings)}
     </nav>
   </>
 }
-

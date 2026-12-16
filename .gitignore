@@ -31,3 +31,7 @@ dist-ssr
 *.backup*
 supabase/.temp/
 dist/
+
+backup-v11-*/
+
+backup-v13-*/

@@ -20,7 +20,7 @@ Deno.serve(async req=>{
  const oficina=String(body.oficina_id||'');const placa=norm(String(body.placa||''))
  if(!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placa))return reply({error:'Placa invalida'},400)
  const {data:member}=await db.from('oficina_usuarios').select('perfil').eq('oficina_id',oficina).eq('usuario_id',user.id).maybeSingle()
- if(member?.perfil!=='admin')return reply({error:'Sem permissao'},403)
+ if(!['admin','gerente','caixa','mecanico'].includes(member?.perfil))return reply({error:'Sem permissao'},403)
  const {data:existing,error:lookupError}=await db.from('veiculos').select('*').eq('oficina_id',oficina).eq('placa',placa).maybeSingle()
  if(lookupError)return reply({error:'Falha na busca interna'},500)
  if(existing)return reply({status:'interno',veiculo:existing})

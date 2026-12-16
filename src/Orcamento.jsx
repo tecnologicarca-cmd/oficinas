@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import TopBar from './TopBar'
 import BottomNav from './BottomNav'
@@ -23,7 +23,7 @@ const acoes={
   entregue:[]
 }
 
-export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titulo,subtitulo,inicial,onBack,onHome,onVehicles,onSettings}){
+export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titulo,subtitulo,inicial,onBack,onConcluido,onHome,onVehicles,onSettings}){
   const [moto,setMoto]=useState(motoVazia)
   const [itens,setItens]=useState([])
   const [obs,setObs]=useState('')
@@ -35,9 +35,11 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
   const [aviso,setAviso]=useState('')
   const [sujo,setSujo]=useState(false)
   const [painelEnvio,setPainelEnvio]=useState(false)
+  const [catalogo,setCatalogo]=useState([])
   const [envio,setEnvio]=useState({link:'',texto:''})
-  const editavel=!['entregue','recusado'].includes(orc.status)
+  const editavel=!['entregue','recusado'].includes(orc.status)&&(perfil!=='mecanico'||orc.status==='rascunho')
   const os=ehOS(orc.status)
+  const acoesPerfil=(acoes[orc.status]||[]).filter(([s])=>perfil!=='mecanico'||!['aguardando_retirada','entregue'].includes(s))
 
   useEffect(()=>{
     let ativo=true
@@ -55,6 +57,8 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
     })()
     return()=>{ativo=false}
   },[officeId,inicial?.key])
+
+  useEffect(()=>{supabase.from('catalogo_itens').select('tipo,descricao,valor_unitario').eq('oficina_id',officeId).eq('ativo',true).then(({data})=>setCatalogo(data||[]))},[officeId])
 
   const totais=useMemo(()=>{let s=0,p=0;for(const i of itens){const t=totalItem(i);if(i.tipo==='servico')s+=t;else p+=t}return {s,p,t:s+p}},[itens])
 
@@ -106,7 +110,7 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
 
   const mudarMoto=(k,v)=>{setMoto(m=>({...m,[k]:v,...(k==='placa'&&m.veiculo_id?{veiculo_id:null}:{})}));setSujo(true)}
   const adicionar=tipo=>{setItens(l=>[...l,novoItem(tipo)]);setSujo(true)}
-  const alterar=(uid,k,v)=>{setItens(l=>l.map(i=>i.uid===uid?{...i,[k]:v}:i));setSujo(true)}
+  const alterar=(uid,k,v)=>{if(perfil==='mecanico'&&k==='valor_unitario')return;setItens(l=>l.map(i=>{if(i.uid!==uid)return i;const n={...i,[k]:v};if(k==='descricao'){const c=catalogo.find(x=>x.tipo===i.tipo&&String(x.descricao).trim().toLowerCase()===String(v).trim().toLowerCase());if(c)n.valor_unitario=Number(c.valor_unitario);else if(perfil==='mecanico')n.valor_unitario=''}return n}));setSujo(true)}
   const remover=uid=>{setItens(l=>l.filter(i=>i.uid!==uid));setSujo(true)}
 
   async function salvar(){
@@ -121,7 +125,7 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
     setBusy(true);setAviso('Salvando...')
     try{
       let veiculoId=moto.veiculo_id
-      if(!veiculoId&&placa&&isAdmin&&moto.marca.trim()&&moto.modelo.trim()&&moto.categoria_id){
+      if(!veiculoId&&placa&&moto.marca.trim()&&moto.modelo.trim()&&moto.categoria_id){
         const reg={oficina_id:officeId,categoria_id:moto.categoria_id,placa,marca:moto.marca.trim(),modelo:moto.modelo.trim(),ano_fabricacao:moto.ano_fabricacao===''?null:+moto.ano_fabricacao,ano_modelo:moto.ano_modelo===''?null:+moto.ano_modelo,origem:'orcamento'}
         const {data,error}=await supabase.from('veiculos').insert(reg).select('id').single()
         if(!error)veiculoId=data.id
@@ -150,26 +154,24 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
     if(error){setAviso(error.message);return}
     setOrc(o=>({...o,status:data.status,numero_os:data.numero_os??o.numero_os}))
     setAviso(data.status==='em_servico'&&data.numero_os?`OS #${data.numero_os} aberta.`:`Situação: ${statusOrcamento[data.status]}.`)
+    if(novoStatus==='em_servico'){setSujo(false);setTimeout(()=>onConcluido?onConcluido('os'):onBack(),250)}
   }
 
   function montarMensagem(numero){
     const desc=[moto.marca,moto.modelo].filter(Boolean).join(' ')
     const anos=moto.ano_fabricacao||moto.ano_modelo?` ${moto.ano_fabricacao||'-'}/${moto.ano_modelo||'-'}`:''
-    const linhas=[`Olá, ${cliente.nome.trim()}!`,`Segue o orçamento nº ${numero} da ${office.nome_fantasia||'oficina'}.`,'',`Moto: ${desc}${anos}${moto.placa?` · Placa ${normPlaca(moto.placa)}`:''}`]
+    const linhas=[`Olá, *${cliente.nome.trim()}*! 👋`,'',`🏍️ *ORÇAMENTO Nº ${numero}*`,`🏪 *${office.nome_fantasia||'Oficina'}*`,'',`*Veículo:* ${desc||'Não informado'}${anos}`,moto.placa?`*Placa:* ${normPlaca(moto.placa)}`:'','', 'Confira os itens do orçamento:'].filter(Boolean)
     let total=0
-    const bloco=(tipo,nome)=>{
-      const l=itens.filter(i=>i.tipo===tipo&&i.descricao.trim());if(!l.length)return
-      linhas.push('',`*${nome}*`)
-      for(const i of l){const t=totalItem(i);total+=t;linhas.push(`• ${i.descricao.trim()} — ${num(i.quantidade)} x ${brl(num(i.valor_unitario))} = ${brl(t)}`)}
-    }
-    bloco('servico','Serviços (mão de obra)');bloco('peca','Peças')
-    linhas.push('',`*Total: ${brl(total)}*`)
-    if(obs.trim())linhas.push('',obs.trim())
-    if(office.whatsapp||office.telefone)linhas.push('',`Dúvidas: ${office.whatsapp||office.telefone}`)
+    const bloco=(tipo,titulo,icone)=>{const lista=itens.filter(i=>i.tipo===tipo&&i.descricao.trim());if(!lista.length)return;linhas.push('',`${icone} *${titulo}*`);for(const i of lista){const valor=totalItem(i);total+=valor;linhas.push(`• ${i.descricao.trim()}`,`  ${num(i.quantidade)} x ${brl(num(i.valor_unitario))} = *${brl(valor)}*`)}}
+    bloco('peca','PEÇAS','⚙️');bloco('servico','MÃO DE OBRA','🛠️')
+    linhas.push('','━━━━━━━━━━━━━━━━━━',`💰 *VALOR TOTAL: ${brl(total)}*`,'━━━━━━━━━━━━━━━━━━')
+    if(obs.trim())linhas.push('','📝 *Observações:*',obs.trim())
+    linhas.push('','✅ Para aprovar este orçamento, responda esta mensagem.','Ficamos à disposição para qualquer dúvida.')
+    if(office.whatsapp||office.telefone)linhas.push('',`📲 *Contato:* ${office.whatsapp||office.telefone}`)
+    linhas.push('',`Obrigado por escolher a *${office.nome_fantasia||'nossa oficina'}*!`)
     return linhas.join('\n')
   }
-
-  async function prepararEnvio(e){
+async function prepararEnvio(e){
     e.preventDefault()
     const tel=soDigitos(cliente.telefone)
     if(!cliente.nome.trim()||![10,11].includes(tel.length)){setAviso('Informe o nome e o telefone com DDD.');return}
@@ -180,11 +182,12 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
     setAviso('Mensagem pronta. Toque em "Abrir no WhatsApp" para enviar.')
   }
 
-  function marcarEnviado(){
+  async function marcarEnviado(){
     if(!orc.id)return
-    supabase.rpc('marcar_orcamento_enviado',{p_id:orc.id,p_nome:cliente.nome.trim(),p_telefone:soDigitos(cliente.telefone)}).then(({error})=>{
-      if(error)setAviso(error.message);else setOrc(o=>({...o,status:o.status==='rascunho'?'aguardando_autorizacao':o.status}))
-    })
+    const {error}=await supabase.rpc('marcar_orcamento_enviado',{p_id:orc.id,p_nome:cliente.nome.trim(),p_telefone:soDigitos(cliente.telefone)})
+    if(error){setAviso(error.message);return}
+    setOrc(x=>({...x,status:x.status==='rascunho'?'aguardando_autorizacao':x.status}));setSujo(false)
+    setTimeout(()=>onConcluido?onConcluido('orcamentos'):onBack(),250)
   }
 
   async function copiar(){
@@ -192,9 +195,9 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
   }
 
   const linha=i=><div className="orc-item" key={i.uid}>
-    <input className="oi-desc" aria-label="Descrição" placeholder={i.tipo==='servico'?'Ex.: Troca de óleo':'Ex.: Filtro de óleo'} value={i.descricao} disabled={!editavel} onChange={e=>alterar(i.uid,'descricao',e.target.value)}/>
+    <input className="oi-desc" aria-label="Descrição" placeholder={i.tipo==='servico'?'Ex.: Troca de óleo':'Ex.: Filtro de óleo'} list={'cat-'+i.tipo} value={i.descricao} disabled={!editavel} onChange={e=>alterar(i.uid,'descricao',e.target.value)}/>
     <input className="oi-qtd" aria-label="Quantidade" type="number" min="0" step="any" inputMode="decimal" value={i.quantidade} disabled={!editavel} onChange={e=>alterar(i.uid,'quantidade',e.target.value)}/>
-    <input className="oi-val" aria-label="Valor unitário" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0,00" value={i.valor_unitario} disabled={!editavel} onChange={e=>alterar(i.uid,'valor_unitario',e.target.value)}/>
+    <input className="oi-val" aria-label="Valor unitário" type="number" min="0" step="0.01" inputMode="decimal" placeholder="0,00" value={i.valor_unitario} readOnly={perfil==='mecanico'} disabled={!editavel} onChange={e=>alterar(i.uid,'valor_unitario',e.target.value)}/>
     <span className="oi-total">{brl(totalItem(i))}</span>
     {editavel?<button type="button" className="oi-del" aria-label={`Remover ${i.descricao||'item'}`} onClick={()=>remover(i.uid)}>×</button>:<span/>}
   </div>
@@ -211,6 +214,7 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
   const voltar=()=>{if(podeDescartar())onBack()}
   return <main className="shell app-shell" style={{'--brand':office.cor_primaria||'#F58220'}}>
     <TopBar brandMark={brandMark} titulo={titulo} subtitulo={subtitulo} onPlate={p=>novo(p)} onBack={voltar}/>
+    {['servico','peca'].map(t=><datalist key={t} id={'cat-'+t}>{catalogo.filter(c=>c.tipo===t).map(c=><option key={c.descricao} value={c.descricao}/>)}</datalist>)}
     <div className="orc-title">
       <div><span className="eyebrow">{os&&orc.numero_os?`ORDEM DE SERVIÇO #${orc.numero_os}`:`ORÇAMENTO ${orc.numero?`#${orc.numero}`:'NOVO'}`}</span><h1>{[moto.marca,moto.modelo].filter(Boolean).join(' ')||'Nova moto'}</h1></div>
       <span className={'st st-'+orc.status}>{statusOrcamento[orc.status]||orc.status}</span>
@@ -227,9 +231,9 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
       </>}
     </section>
     {pronto&&<>
-      {orc.id&&(acoes[orc.status]||[]).length>0&&<section className="card status-acoes">
+      {orc.id&&acoesPerfil.length>0&&<section className="card status-acoes">
         <h2>Situação</h2>
-        <div className="orc-actions">{acoes[orc.status].map(([s,l,c])=><button key={s} type="button" className={'btn-auto '+(c||'secondary')} disabled={busy} onClick={()=>mudarStatus(s)}>{l}</button>)}</div>
+        <div className="orc-actions">{acoesPerfil.map(([s,l,c])=><button key={s} type="button" className={'btn-auto '+(c||'secondary')} disabled={busy} onClick={()=>mudarStatus(s)}>{l}</button>)}</div>
       </section>}
       {secao('servico','Serviços','Mão de obra')}
       {secao('peca','Peças','Peças aplicadas no serviço')}
@@ -260,4 +264,3 @@ export default function Orcamento({perfil,officeId,isAdmin,office,brandMark,titu
     <BottomNav perfil={perfil} active="orcamento" onHome={()=>{if(podeDescartar())onHome()}} onVehicles={()=>{if(podeDescartar())onVehicles()}} onOrcamento={voltar} onSettings={()=>{if(podeDescartar())onSettings()}}/>
   </main>
 }
-
